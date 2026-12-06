@@ -65,6 +65,18 @@ example, with [`cwebp`](https://developers.google.com/speed/webp/docs/cwebp):
 cwebp -q 80 -resize 1600 0 original.jpg -o public/images/new_gun.webp
 ```
 
+**Strip metadata from every asset before it goes up** (images, audio, video,
+documents). Camera files carry EXIF data such as GPS location, device serial
+numbers and timestamps:
+
+```sh
+exiftool -all= -overwrite_original public/images/new_gun.webp
+exiftool -a -G1 public/images/new_gun.webp   # check: only file/size info left
+```
+
+exiftool can't write SVGs. Check those by eye for `<metadata>` blocks,
+comments and editor attributes (`inkscape:*`, `sodipodi:*`, `serif:*`).
+
 Then add it to `galleryImages` in `src/App.svelte` with a short `alt`
 description of what's in the photo.
 
