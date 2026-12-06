@@ -9,7 +9,7 @@ A single-page Svelte 5 + Vite site, hosted on GitHub Pages at
 ```sh
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # production build into dist/
+npm run build      # production build into dist/ (pre-rendered, see below)
 npm run preview    # serve dist/ locally to check the build
 ```
 
@@ -43,13 +43,41 @@ public/                  Served as-is from the site root
   CNAME                  Custom domain (must stay here, see Deploying)
   og-image.png           Link-preview image (1200×630)
   images/                Hero, gallery and team photos (.webp)
+scripts/prerender.js     Writes the rendered page into dist/index.html
 src/
+  main.js                Browser entry (hydrates the pre-rendered page)
+  entry-server.js        Build-time entry used by scripts/prerender.js
   App.svelte             Page sections and most styles
-  app.css                Global base styles (leftover Vite template CSS)
+  app.css                Document-level defaults (colour scheme, font smoothing)
   lib/Header.svelte      Fixed nav bar + mobile menu
   lib/LogoIntro.svelte   Scroll-driven logo intro / hero
   assets/mcw-logo.svg    Logo used by the intro
 ```
+
+## Photos
+
+Resize photos before committing them: gallery shots to 1600px wide, team
+photos to 800px, as WebP at about quality 80. Camera originals are several
+thousand pixels and megabytes each, which makes the page slow on phones. For
+example, with [`cwebp`](https://developers.google.com/speed/webp/docs/cwebp):
+
+```sh
+cwebp -q 80 -resize 1600 0 original.jpg -o public/images/new_gun.webp
+```
+
+Then add it to `galleryImages` in `src/App.svelte` with a short `alt`
+description of what's in the photo.
+
+## Pre-rendering
+
+`npm run build` renders the page to HTML at build time and writes it into
+`dist/index.html`, so search engines and link-preview bots that don't run
+JavaScript still see the address, introduction and team. In the browser,
+`main.js` attaches to that HTML (hydrates) instead of drawing the page again.
+The dev server skips this and renders in the browser as before.
+
+Because of this, code in components must not touch `window` or `document`
+outside `onMount` (or event handlers): it also runs in Node during the build.
 
 ## Logo intro (`src/lib/LogoIntro.svelte`)
 
@@ -71,7 +99,11 @@ tagline fade in and the page unpins into the Introduction section.
 - **Timing:** `end: '+=200%'` is the pinned scroll distance. Timeline
   positions are relative units spread across that distance; the logo finishes
   assembling around the first 75vh.
-- Visitors with *reduce motion* enabled get the finished hero with no pin.
+- Visitors with *reduce motion* enabled get the finished hero with no pin, and
+  so do visitors without JavaScript (the `no-js` class on `<html>`).
+- `index.html` swaps `no-js` for `intro-pending` straight away, which keeps
+  the logo and header hidden until the intro's start state is applied, so the
+  pre-rendered logo doesn't flash before the animation takes over.
 
 ## Link previews
 
@@ -86,8 +118,3 @@ crawlers don't run JavaScript, so these tags must stay in `index.html`.
   [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) or
   [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/);
   others update on their own schedule.
-
-## Known issues
-
-- `src/app.css` is mostly unused Vite starter CSS; `#app` still applies a
-  1280px max-width and padding, which `LogoIntro` works around.

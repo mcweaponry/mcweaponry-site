@@ -32,6 +32,12 @@
     box-sizing: border-box;
   }
 
+  /* Hidden until LogoIntro has hidden it with GSAP (it fades in with the hero
+     copy), so the pre-rendered header doesn't flash on load. */
+  :global(.intro-pending) header {
+    visibility: hidden;
+  }
+
   .logo {
     display: block;
     line-height: 0;
@@ -56,7 +62,7 @@
   }
 
   /* A real <button> for keyboard and screen-reader users; the resets undo
-     the global button styles in app.css. */
+     the browser's default button styles. */
   .hamburger {
     display: none;
     cursor: pointer;
