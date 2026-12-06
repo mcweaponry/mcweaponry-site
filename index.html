@@ -1,7 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
   <head>
     <meta charset="UTF-8" />
+    <!-- The page body is pre-rendered into this file at build time (see
+         scripts/prerender.js). `no-js` shows the finished hero to visitors
+         without JavaScript; with it, `intro-pending` hides the logo and header
+         until LogoIntro.svelte has set up the intro, then it removes it. -->
+    <script>document.documentElement.classList.replace('no-js', 'intro-pending');</script>
     <link rel="icon" type="image/svg+xml" href="/mcweaponry.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>M.C. Weaponry</title>
@@ -24,8 +29,6 @@
     <meta name="twitter:title" content="M.C. Weaponry" />
     <meta name="twitter:description" content="Top notch engraving and gunsmithing services." />
     <meta name="twitter:image" content="https://mcweaponry.com/og-image.png" />
-    <!-- <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display&display=swap" rel="stylesheet"> -->
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   </head>
   <body>

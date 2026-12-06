@@ -1,14 +1,15 @@
 <script>
   import Header from './lib/Header.svelte';
   import LogoIntro from './lib/LogoIntro.svelte';
-  import { fade } from 'svelte/transition';
+  // Photos are resized to 1600px wide (team photos 800px) before committing;
+  // the originals are several thousand pixels and many megabytes each.
   const galleryImages = [
-    'top_left_gun.webp',
-    'top_center_gun.webp',
-    'top_right_gun.webp',
-    'bottom_left_gun.webp',
-    'bottom_center_gun.webp',
-    'bottom_right_gun.webp'
+    { src: 'top_left_gun.webp', alt: 'Single-action revolver with scroll-engraved barrel, cylinder and frame, gold inlays and a brass trigger guard' },
+    { src: 'top_center_gun.webp', alt: 'Three engraved Colt vest-pocket pistols with stag, ivory and checkered wood grips, laid out with magazines and cartridges' },
+    { src: 'top_right_gun.webp', alt: 'Blued Smith & Wesson snub-nose revolver with bright-cut scroll engraving, gold hammer and trigger, and pearl grips' },
+    { src: 'bottom_left_gun.webp', alt: 'Chiappa Rhino 50DS revolver with engraved barrel and frame, a red jewel inlay and a bronze red-dot sight' },
+    { src: 'bottom_center_gun.webp', alt: 'AR-15 rifle in black and flat dark earth with a scope and suppressor, resting on a mossy rock' },
+    { src: 'bottom_right_gun.webp', alt: '1911 pistol with a distressed stonewashed finish, a Greek inscription on the slide and snakeskin grips' }
   ];
 </script>
 
@@ -106,15 +107,10 @@
     transform: scale(1.03);
   }
 
+  /* Tablets get two gallery columns, phones one (see the 768px block below). */
   @media (max-width: 1024px) {
     .gallery {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 1024px) {
-    .gallery {
-      grid-template-columns: minmax(0, 1fr);
     }
 
     .team-cards {
@@ -209,12 +205,29 @@
     margin: 0 0.5rem;
   }
 
-  /* Phones: #app already provides a 2rem gutter, so drop the section's own
-     side padding and tighten the cards to leave room for the text. */
+  /* Centred content column for everything below the hero. The hero sits
+     outside it so it can run edge to edge. */
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    text-align: center;
+  }
+
+  .footer-container {
+    padding-bottom: 2rem;
+  }
+
+  /* Phones: .container already provides a 2rem gutter, so drop the section's
+     own side padding and tighten the cards to leave room for the text. */
   @media (max-width: 768px) {
     section {
       padding-left: 0;
       padding-right: 0;
+    }
+
+    .gallery {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .contact-section {
@@ -240,9 +253,11 @@
 
 <Header />
 
+<main>
 <!-- Hero: scroll-driven logo assembly that settles into the dark hero -->
 <LogoIntro />
 
+<div class="container">
 <!-- Introduction Section -->
 <section id="intro">
   <h2>Introduction</h2>
@@ -258,8 +273,8 @@
 <section id="gallery">
 <h2>Gallery</h2>
   <section class="gallery">
-    {#each galleryImages as image (image)}
-      <img src={`/images/${image}`} alt="{image}" class="gallery-image" />
+    {#each galleryImages as image (image.src)}
+      <img src={`/images/${image.src}`} alt={image.alt} class="gallery-image" loading="lazy" decoding="async" />
     {/each}
   </section>
 </section>
@@ -269,21 +284,21 @@
   <h2>Our Team</h2>
   <div class="team-cards">
     <div class="team-card team-card-madeline">
-      <img src="/images/madeline-photo.webp" alt="Madeline Crumling" />
+      <img src="/images/madeline-photo.webp" alt="Madeline Crumling" loading="lazy" decoding="async" />
       <h3>Madeline Crumling - Owner, Master Hand Engraver and Gunsmith</h3>
       <p>Contact: <a href="mailto:madeline@mcweaponry.com">madeline@mcweaponry.com</a></p>
       <p>For her entire life, Madeline has had a strong passion for firearms and took the leap in 2017 to start what we know today as M.C. Weaponry. Over the years she has served clients all around the world with her expert craftsmanship and acute attention to detail. In 2023, her immense talent earned her a seat in the American Custom Gunmakers Guild as a Professional Member for her outstanding hand engraving.</p>
       <p><em>Fun fact: Madeline was once featured on an episode of “Master of Arms” on the Discovery Channel!</em></p>
     </div>
     <div class="team-card team-card-scarlett">
-      <img src="/images/scarlett-photo.webp" alt="Scarlett C." />
+      <img src="/images/scarlett-photo.webp" alt="Scarlett C." loading="lazy" decoding="async" />
       <h3>Scarlett C. - Office Manager</h3>
       <p>Contact: <a href="mailto:scarlett@mcweaponry.com">scarlett@mcweaponry.com</a></p>
       <p>The backbone of the operation, Scarlett can usually be found on her laptop emailing clients or in the workshop as a spare pair of hands. If you’ve ever had the pleasure of working with us then you know just how kind and professional she is when it comes to customer relations. In her free time, Scarlett likes to shoot local 2-Gun and USPSA matches, as well as routinely experience heartbreak and despair as a diehard fan of the Philadelphia Phillies.</p>
       <p><em>Fun fact: Scarlett used to play Magic: the Gathering professionally!</em></p>
     </div>
     <div class="team-card team-card-jasmine">
-      <img src="/images/jasmine-photo.webp" alt="Jasmine C." />
+      <img src="/images/jasmine-photo.webp" alt="Jasmine C." loading="lazy" decoding="async" />
       <h3>Jasmine C. - Apprentice Hand Engraver and Gunsmith</h3>
       <p>Contact: <a href="mailto:jasmine@mcweaponry.com">jasmine@mcweaponry.com</a></p>
       <p>Starting her Apprenticeship in March of 2025, Jasmine has quickly proven herself as an extremely valuable member of the team. In Madeline’s own words, “She’s taken to the craft of custom weapon making faster than anyone I’ve ever mentored in my career.”</p>
@@ -301,11 +316,17 @@
   <p>Email <a href="mailto:scarlett@mcweaponry.com">scarlett@mcweaponry.com</a> for inquiries.</p>
 </section>
 
+</div>
+</main>
+
 <!-- Footer -->
+<div class="container footer-container">
 <footer>
   <div>
-    <a href="https://x.com/mcweaponry" target="_blank">@mcweaponry</a> |
-    <a href="https://x.com/scarlettactual" target="_blank">@scarlettactual</a>
+    <a href="https://instagram.com/mcweaponry" target="_blank" rel="noopener">Instagram: @mcweaponry</a> |
+    <a href="https://x.com/mcweaponry" target="_blank" rel="noopener">X: @mcweaponry</a> |
+    <a href="https://x.com/scarlettactual" target="_blank" rel="noopener">X: @scarlettactual</a>
   </div>
   <div>© 2026 MC Weaponry</div>
 </footer>
+</div>

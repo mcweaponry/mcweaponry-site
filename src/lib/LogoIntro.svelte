@@ -41,33 +41,23 @@
   };
 
   let root;
-  let bleed;
 
-  // Stretch the wrapper edge to edge. #app (src/app.css) is a centred
-  // max-width box with padding, so measure where the wrapper actually lands and
-  // pull it back to the viewport's left edge. Runs before every ScrollTrigger
-  // refresh (load, resize) so the pin always measures the full-bleed size.
-  function fitBleed() {
-    bleed.style.marginLeft = '0px';
-    bleed.style.width = 'auto';
-    const left = bleed.getBoundingClientRect().left + window.scrollX;
-    bleed.style.marginLeft = `${-left}px`;
-    bleed.style.width = `${document.documentElement.clientWidth}px`;
-  }
+  // The page is pre-rendered (see scripts/prerender.js), so its HTML paints
+  // before this script runs. index.html puts `intro-pending` on <html> to keep
+  // the logo and site header hidden until the start state below is applied;
+  // without that they'd flash fully assembled, then jump apart. Visitors
+  // without JavaScript keep `no-js` instead and get the finished hero.
+  const ready = () => document.documentElement.classList.remove('intro-pending');
 
   onMount(() => {
     gsap.registerPlugin(ScrollTrigger);
 
-    fitBleed();
-
     // Honour reduced motion: skip the sequence and show the finished hero.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       root.classList.add('is-static');
-      window.addEventListener('resize', fitBleed);
-      return () => window.removeEventListener('resize', fitBleed);
+      ready();
+      return;
     }
-
-    ScrollTrigger.addEventListener('refreshInit', fitBleed);
 
     // gsap.context scopes every selector to this component and lets us revert
     // all tweens + the pin when the component is destroyed (HMR included).
@@ -144,15 +134,15 @@
       }
     }, root);
 
-    return () => {
-      ScrollTrigger.removeEventListener('refreshInit', fitBleed);
-      ctx.revert();
-    };
+    // Start state is in place (inline styles now hide the pieces and the
+    // header), so the CSS guard can go.
+    ready();
+
+    return () => ctx.revert();
   });
 </script>
 
 <!-- id="home" keeps the nav's "Home" link working. -->
-<div class="logo-intro-bleed" bind:this={bleed}>
 <section class="logo-intro" id="home" bind:this={root}>
   <!-- Phase 1 surface: plain light background for maximum contrast. -->
   <div class="stage-light"></div>
@@ -175,7 +165,6 @@
 
   <div class="scroll-cue" aria-hidden="true">Scroll</div>
 </section>
-</div>
 
 <style>
   .logo-intro {
@@ -190,12 +179,6 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-  }
-
-  /* Horizontal breakout is set in fitBleed(); this cancels #app's top
-     padding so the stage starts at the very top of the page. */
-  .logo-intro-bleed {
-    margin-top: -2rem;
   }
 
   .stage-light,
@@ -258,19 +241,30 @@
     margin-bottom: 0;
   }
 
-  /* Reduced-motion end state (no pin, no scrub). .is-static is added at
-     runtime, so it's wrapped in :global() to stop Svelte pruning it. */
-  :global(.is-static) .stage-dark {
+  /* Until the script has applied the start state (see `ready` above). */
+  :global(.intro-pending) .logo {
+    visibility: hidden;
+  }
+
+  /* Finished hero, no pin or scrub: reduced motion (.is-static, added to the
+     section at runtime) and no JavaScript (.no-js on <html>, see index.html).
+     Both are runtime classes, so they're wrapped in :global() to stop Svelte
+     pruning them. */
+  :global(.is-static) .stage-dark,
+  :global(.no-js) .stage-dark {
     opacity: 1;
   }
-  :global(.is-static) .hero-card {
+  :global(.is-static) .hero-card,
+  :global(.no-js) .hero-card {
     --card-alpha: 0.4;
   }
-  :global(.is-static) .hero-copy {
+  :global(.is-static) .hero-copy,
+  :global(.no-js) .hero-copy {
     opacity: 1;
     transform: none;
   }
-  :global(.is-static) .logo :global(.logo-dark-element) {
+  :global(.is-static) .logo :global(.logo-dark-element),
+  :global(.no-js) .logo :global(.logo-dark-element) {
     color: #ffffff;
   }
 
@@ -307,7 +301,8 @@
     100% { transform: scaleY(1); opacity: 0; }
   }
 
-  :global(.is-static) .scroll-cue {
+  :global(.is-static) .scroll-cue,
+  :global(.no-js) .scroll-cue {
     display: none;
   }
 
