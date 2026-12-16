@@ -14,6 +14,19 @@ body {
   min-width: 320px;
 }
 
+/* No scrolling behind the 18+ gate (src/lib/AgeGate.svelte), which also
+   holds the scroll-driven logo intro until the visitor is in. The gutter
+   keeps the page the same width when the scrollbar comes back, so the
+   intro's pinned hero doesn't end up a scrollbar wider than the window. */
+html.age-gate-open {
+  scrollbar-gutter: stable;
+}
+
+html.age-gate-open,
+html.age-gate-open body {
+  overflow: hidden;
+}
+
 a {
   font-weight: 500;
 }

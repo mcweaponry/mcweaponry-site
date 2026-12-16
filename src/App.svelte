@@ -1,4 +1,5 @@
 <script>
+  import AgeGate from './lib/AgeGate.svelte';
   import Header from './lib/Header.svelte';
   import LogoIntro from './lib/LogoIntro.svelte';
   // Photos are resized to 1600px wide (team photos 800px) before committing;
@@ -250,6 +251,8 @@
     }
   }
 </style>
+
+<AgeGate />
 
 <Header />
 
