@@ -51,6 +51,7 @@ src/
   app.css                Document-level defaults (colour scheme, font smoothing)
   lib/Header.svelte      Fixed nav bar + mobile menu
   lib/LogoIntro.svelte   Scroll-driven logo intro / hero
+  lib/AgeGate.svelte     18+ click-through gate (remembered 30 days)
   assets/mcw-logo.svg    Logo used by the intro
 ```
 
